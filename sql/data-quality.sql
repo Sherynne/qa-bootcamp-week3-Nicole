@@ -33,3 +33,13 @@ LEFT JOIN order_items oi
 ON o.id = oi.order_id
 WHERE oi.order_id IS NULL;
 
+-- Stretch: Check whether each order total matches the calculated total of its items.
+SELECT
+    o.id AS order_id,
+    o.total AS stored_total,
+    SUM(oi.quantity * oi.unit_price) AS calculated_total
+FROM orders o
+JOIN order_items oi
+    ON o.id = oi.order_id
+GROUP BY o.id, o.total
+HAVING o.total <> SUM(oi.quantity * oi.unit_price);
