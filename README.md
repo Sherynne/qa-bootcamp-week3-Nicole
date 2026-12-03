@@ -56,169 +56,64 @@ You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tes
 from chatbot import ask, all_answers
 from agent import run_agent
 ```
-# QA Automation & Data Quality Testing
+##  Testing & Quality Assurance
 
-A hands-on QA automation project focused on API testing, database validation, Python, and pytest. This project demonstrates how automated tests can validate application behaviour, verify API responses, identify data integrity issues, and ensure test resources are cleaned up properly.
+This repository includes automated regression tests and experimental evaluations designed to assess application behaviour, validate business rules, and identify defects in AI-powered systems.
 
-## Project Objectives
+### Test Suites
 
-- Automate API tests using Python, pytest, and Requests.
-- Validate HTTP status codes, response payloads, and expected API behaviour.
-- Use pytest fixtures to manage test setup and teardown.
-- Interact with a SQLite database using Python's `sqlite3` module.
-- Apply SQL queries to identify data integrity and quality issues.
-- Analyse test failures and distinguish between product, test, and environment problems.
+| Test Suite | Location | Purpose |
+|---|---|---|
+| Support Agent Regression Tests | `tests/test_agent.py` | Validates tool selection, tool arguments, order state transitions, and execution efficiency. |
+| Chatbot Rule Evaluation | `experiments/test_chatbot_rules.py` | Evaluates chatbot responses against predefined business rules, including accuracy, completeness, and consistency. |
 
-## Tech Stack
+### Running the Tests
 
-| Technology | Purpose |
-|---|---|
-| Python | Test automation and scripting |
-| Pytest | Test execution, assertions, and fixtures |
-| Requests | HTTP API testing |
-| SQLite | Database connectivity and validation |
-| SQL | Data quality and integrity checks |
-| Postman | Manual API exploration and response validation |
-| Git & GitHub | Version control and collaboration |
+**1. Run the regression test suite**
 
-## Project Structure
-
-```text
-week3/
-├── data/
-│   └── shop.db
-├── sql/
-│   └── data-quality.sql
-├── src/
-│   └── profile_validator.py
-├── tests/
-│   ├── conftest.py
-│   ├── test_profile_validator.py
-│   ├── test_api.py
-│   ├── test_cart.py
-│   └── test_shop_data.py
-├── pytest.ini
-└── README.md
-```
-
-## Test Coverage
-
-### 1. Python Unit Testing – Profile Validation
-
-**File:** `tests/test_profile_validator.py`
-
-- Tests notification preference validation.
-- Checks expected behaviour for users with enabled, disabled, or missing notification settings.
-- Uses assertions and parameterized test cases to validate different inputs.
-
-### 2. API Testing – REST Endpoints
-
-**File:** `tests/test_api.py`
-
-- Sends HTTP requests to the Practice Software Testing API.
-- Validates API response status codes and response data.
-- Tests expected API behaviour, including successful and unsuccessful requests.
-- Uses request timeouts to prevent requests from hanging indefinitely.
-
-### 3. Cart API Testing
-
-**File:** `tests/test_cart.py`
-
-- Creates carts through the API.
-- Adds products using valid product IDs and quantities.
-- Retrieves cart details to verify that products were added successfully.
-- Tests API validation when the required quantity field is missing.
-- Verifies expected HTTP responses, including `200` and `422`.
-
-**Fixture implementation:** `tests/conftest.py`
-
-A reusable `cart` fixture handles cart creation and deletion. The fixture uses `yield` to provide the cart ID to tests and execute cleanup afterwards, including when a test fails.
-
-### 4. Database Quality & Integrity Testing
-
-**File:** `tests/test_shop_data.py`
-
-Uses SQL queries from `sql/data-quality.sql` to validate database integrity.
-
-The checks cover:
-
-- **Referential integrity:** Every order must reference an existing customer.
-- **Email uniqueness:** No two customers should share an email address.
-- **Quantity validation:** Every order item must have a quantity of at least one.
-- **Order completeness:** Every order must contain at least one order item.
-
-The `db` fixture in `tests/conftest.py` opens the SQLite database, provides a connection to the tests, and closes it after execution. These tests are read-only and do not modify the database.
-
-## Setup & Installation
-
-Clone the repository:
+Execute the tests in the `tests/` directory using:
 
 ```bash
-git clone <your-repository-url>
-cd qa-bootcamp-week3-nicole
+pytest
 ```
 
-Create a virtual environment:
+**2. Run the chatbot evaluation experiments**
+
+Execute the experimental tests separately:
 
 ```bash
-python -m venv venv
+pytest experiments/
 ```
 
-Activate it on Windows:
-
-```powershell
-venv\Scripts\Activate.ps1
-```
-
-Install dependencies:
+**3. Run a specific test file**
 
 ```bash
-pip install pytest requests
+pytest tests/test_agent.py -v
+pytest experiments/test_chatbot_rules.py -v
 ```
 
-## Running the Tests
+Use `-v` for detailed test results and `-s` when you need to display output generated by print statements.
 
-Run the complete test suite:
+### Evaluation Approach
 
-```bash
-python -m pytest -v
-```
+The test suites assess the systems beyond their final text responses:
 
-Run individual test files:
+- **Functional correctness:** Verify that the system follows the expected business rules.
+- **Tool-use validation:** Check whether the appropriate tools are called for each request.
+- **Argument validation:** Confirm that tool calls contain the expected arguments and data types.
+- **State integrity:** Verify that operations produce the correct order status and do not trigger unintended changes.
+- **Execution efficiency:** Assess whether the agent completes tasks using the minimum expected number of tool calls.
+- **Response consistency:** Evaluate whether chatbot answers consistently satisfy predefined rules.
 
-```bash
-python -m pytest -v tests/test_profile_validator.py
-python -m pytest -v tests/test_api.py
-python -m pytest -v -s tests/test_cart.py
-python -m pytest -v tests/test_shop_data.py
-```
+### Test Results & Known Issues
 
-Use `-v` for detailed test results and `-s` to display print statements during execution.
+Some tests are intentionally expected to fail. These failures document defects identified during system evaluation and are retained as regression evidence.
 
-## Test Results & Failure Analysis
+Examples include:
 
-The API and cart tests validate expected application behaviour, while the database quality tests identify existing data integrity violations.
+- Chatbot rule-checking limitations, such as accepting unsupported claims or rejecting valid paraphrased responses.
+- Incorrect support-agent tool selection, including attempting to refund an order during a cancellation request.
+- Unintended order state changes during status enquiries.
+- Incorrect argument data types in refund operations.
 
-Some database tests are intentionally expected to fail because the supplied `shop.db` contains records that violate the defined quality rules.
-
-These failures were analysed using the returned database records and classified as product/data problems rather than test or environment problems.
-
-The cart cleanup mechanism was also verified by deliberately failing a test, confirming that the fixture still deleted the cart, and checking that a subsequent GET request returned `404 Not Found`.
-
-## Key QA Concepts Practised
-
-- Test automation with Python and pytest.
-- API validation using HTTP methods and status codes.
-- Positive and negative testing.
-- Test fixtures and resource lifecycle management.
-- Setup and teardown using `yield`.
-- SQL-based data validation.
-- Database referential integrity and uniqueness checks.
-- Test failure investigation and root-cause classification.
-- Manual API exploration using Postman.
-- Version control using Git and GitHub.
-
----
-
-**Project:** Week 3 QA Automation Bootcamp  
-**Focus:** API Testing | Python | Pytest | SQL | Database Testing
+**Important:** Expected test outcomes are based on the defined business requirements. Intentional failures should not be removed simply to obtain a passing test result; they represent issues requiring investigation and correction.
