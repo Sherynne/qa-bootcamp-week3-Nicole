@@ -56,7 +56,7 @@ You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tes
 from chatbot import ask, all_answers
 from agent import run_agent
 ```
-# QA Bootcamp Week 3
+# QA Bootcamp Week 3 Capstone
 
 Automated tests for a hardware shop: the Toolshop cart API, the shop database
 (`data/shop.db`) and the support agent.
